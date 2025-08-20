@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Septic Management Test</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 20px; 
+            background: #f0f0f0; 
+        }
+        .container { 
+            max-width: 800px; 
+            margin: 0 auto; 
+            background: white; 
+            padding: 20px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header { 
+            color: #333; 
+            border-bottom: 2px solid #007bff; 
+            padding-bottom: 10px; 
+        }
+        .customer { 
+            background: #f8f9fa; 
+            padding: 15px; 
+            margin: 10px 0; 
+            border-radius: 5px; 
+            border-left: 4px solid #007bff;
+        }
+        .urgent { 
+            border-left-color: #dc3545; 
+            background: #fff5f5; 
+        }
+        button { 
+            background: #007bff; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            margin: 5px; 
+        }
+        button:hover { 
+            background: #0056b3; 
+        }
+        input, textarea { 
+            width: 100%; 
+            padding: 8px; 
+            margin: 5px 0; 
+            border: 1px solid #ddd; 
+            border-radius: 4px; 
+        }
+        .form-group { 
+            margin-bottom: 15px; 
+        }
+        .hidden { 
+            display: none; 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚿 Septic Tank Management System</h1>
+            <p>Simple and effective customer tracking</p>
+        </div>
+
+        <div style="margin: 20px 0;">
+            <button onclick="showAddForm()">➕ Add New Customer</button>
+            <button onclick="showStats()">📊 Show Statistics</button>
+        </div>
+
+        <div style="margin: 20px 0;">
+            <input type="text" id="searchBox" placeholder="🔍 Search customers..." onkeyup="searchCustomers()">
+        </div>
+
+        <div id="customerList">
+            <div class="customer urgent">
+                <h3>🚨 Bob Wilson - OVERDUE</h3>
+                <p><strong>Address:</strong> 789 Maple Drive, Springfield</p>
+                <p><strong>Phone:</strong> (555) 456-7890</p>
+                <p><strong>Status:</strong> <span style="color: red; font-weight: bold;">45 days overdue</span></p>
+                <p><strong>Notes:</strong> Heavy usage, monitor closely</p>
+                <button onclick="sendReminder('Bob Wilson')">📧 Send Reminder</button>
+                <button onclick="editCustomer('Bob Wilson')">✏️ Edit</button>
+            </div>
+
+            <div class="customer">
+                <h3>✅ John Smith - Current</h3>
+                <p><strong>Address:</strong> 123 Oak Street, Springfield</p>
+                <p><strong>Phone:</strong> (555) 123-4567</p>
+                <p><strong>Status:</strong> <span style="color: green;">Next service in 180 days</span></p>
+                <p><strong>Notes:</strong> Grease trap needs attention</p>
+                <button onclick="sendReminder('John Smith')">📧 Send Reminder</button>
+                <button onclick="editCustomer('John Smith')">✏️ Edit</button>
+            </div>
+
+            <div class="customer">
+                <h3>⚠️ Mary Johnson - Due Soon</h3>
+                <p><strong>Address:</strong> 456 Pine Avenue, Springfield</p>
+                <p><strong>Phone:</strong> (555) 987-6543</p>
+                <p><strong>Status:</strong> <span style="color: orange;">Due in 15 days</span></p>
+                <p><strong>Notes:</strong> Easy access, preferred morning appointments</p>
+                <button onclick="sendReminder('Mary Johnson')">📧 Send Reminder</button>
+                <button onclick="editCustomer('Mary Johnson')">✏️ Edit</button>
+            </div>
+        </div>
+
+        <!-- Add Customer Form -->
+        <div id="addForm" class="hidden" style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-top: 20px;">
+            <h2>Add New Customer</h2>
+            <div class="form-group">
+                <label>Customer Name:</label>
+                <input type="text" id="customerName" placeholder="Enter customer name">
+            </div>
+            <div class="form-group">
+                <label>Address:</label>
+                <input type="text" id="address" placeholder="Enter full address">
+            </div>
+            <div class="form-group">
+                <label>Phone:</label>
+                <input type="tel" id="phone" placeholder="(555) 123-4567">
+            </div>
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" id="email" placeholder="customer@email.com">
+            </div>
+            <div class="form-group">
+                <label>Tank Size:</label>
+                <input type="text" id="tankSize" placeholder="1000 gallons">
+            </div>
+            <div class="form-group">
+                <label>Last Service Date:</label>
+                <input type="date" id="lastService">
+            </div>
+            <div class="form-group">
+                <label>Notes:</label>
+                <textarea id="notes" placeholder="Special instructions, access notes, etc."></textarea>
+            </div>
+            <button onclick="saveCustomer()">💾 Save Customer</button>
+            <button onclick="cancelAdd()">❌ Cancel</button>
+        </div>
+
+        <div id="stats" style="margin-top: 30px; padding: 20px; background: #e7f3ff; border-radius: 8px;">
+            <h2>📈 Quick Statistics</h2>
+            <p><strong>Total Customers:</strong> 3</p>
+            <p><strong>Overdue Services:</strong> <span style="color: red;">1</span></p>
+            <p><strong>Due This Month:</strong> <span style="color: orange;">1</span></p>
+            <p><strong>Current/Future:</strong> <span style="color: green;">1</span></p>
+        </div>
+    </div>
+
+    <script>
+        function showAddForm() {
+            document.getElementById('addForm').classList.remove('hidden');
+        }
+
+        function cancelAdd() {
+            document.getElementById('addForm').classList.add('hidden');
+            clearForm();
+        }
+
+        function clearForm() {
+            document.getElementById('customerName').value = '';
+            document.getElementById('address').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('tankSize').value = '';
+            document.getElementById('lastService').value = '';
+            document.getElementById('notes').value = '';
+        }
+
+        function saveCustomer() {
+            const name = document.getElementById('customerName').value;
+            if (!name) {
+                alert('Please enter a customer name');
+                return;
+            }
+            
+            alert(`✅ Customer "${name}" has been added to the system!\n\nIn a real system, this would save to a database.`);
+            cancelAdd();
+        }
+
+        function sendReminder(customerName) {
+            alert(`📧 Email reminder sent to ${customerName}!\n\nIn production, this would send a real email reminder about their upcoming septic service.`);
+        }
+
+        function editCustomer(customerName) {
+            alert(`✏️ Opening edit form for ${customerName}...\n\nIn a full system, this would open an editable form with their current information.`);
+        }
+
+        function searchCustomers() {
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+            const customers = document.querySelectorAll('.customer');
+            
+            customers.forEach(customer => {
+                const text = customer.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    customer.style.display = 'block';
+                } else {
+                    customer.style.display = 'none';
+                }
+            });
+        }
+
+        function showStats() {
+            const stats = document.getElementById('stats');
+            stats.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Show welcome message
+        setTimeout(() => {
+            alert('🎉 Welcome to your Septic Tank Management System!\n\n✅ System is working correctly\n📱 Try the search box\n➕ Add new customers\n📧 Send email reminders\n\nThis proves your deployment is successful!');
+        }, 1000);
+    </script>
+</body>
+</html>
